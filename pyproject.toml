@@ -1,0 +1,28 @@
+[project]
+name = "fzfer"
+version = "0.1.0"
+description = "Find the folder of every name in a list, with fd and fzf"
+readme = "README.md"
+authors = [
+    { name = "aaltatan", email = "a.altatan@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "openpyxl>=3.1.5",
+    "questionary>=2.1.1",
+    "rich>=15.0.0",
+    "typer>=0.35.0",
+    "typer-di>=0.1.5",
+]
+
+[project.scripts]
+fzfer = "fzfer.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.14.0,<0.15.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

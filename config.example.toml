@@ -1,0 +1,11 @@
+# Copy to fzfer's config folder as config.toml (see the README) and put in your own paths.
+# [group], then "label" = "folder". Use any names you like.
+# Put the newest label first: it is ticked in the prompt, and --latest prefers it.
+
+[clients]
+"2026" = "//server/share/clients/2026"
+"2025" = "//server/share/clients/2025"
+
+[projects]
+"2026" = "D:/projects/2026"
+"archive" = "D:/projects/archive"
