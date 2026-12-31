@@ -1,0 +1,23 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
+[Semantic Versioning](https://semver.org/).
+
+## [0.1.0] - 2026-12-31
+
+First release.
+
+### Added
+
+- `fzfer search` (`s`): find the folder of every name in a `.txt`, `.csv` or `.xlsx` file,
+  with a status that says how sure each match is.
+- `fzfer check` (`c`): report config folders that don't exist, and suggest similar names.
+- Groups and labels in a TOML config file, and `--latest` to keep one row per name.
+- Matching that ignores Arabic spelling differences, and `--fuzzy` for typos.
+- fzf options: `--exact`, `--extended`, `--nth`, `--scheme`, `--algo`, `--tiebreak`,
+  `--sort` and `--tac`.
+- Export to `.csv`, `.txt` and `.xlsx`.
+- Documentation site on GitHub Pages, and the MIT License.
+
+[0.1.0]: https://github.com/aaltatan/fzfer/releases/tag/v0.1.0

@@ -3,10 +3,13 @@ name = "fzfer"
 version = "0.1.0"
 description = "Find the folder of every name in a list, with fd and fzf"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "aaltatan", email = "a.altatan@gmail.com" }
 ]
 requires-python = ">=3.12"
+keywords = ["fzf", "fd", "folders", "search", "names", "arabic", "cli"]
 dependencies = [
     "openpyxl>=3.1.5",
     "questionary>=2.1.1",
@@ -15,6 +18,13 @@ dependencies = [
     "typer-di>=0.1.5",
     "typer-swissknife>=0.4.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/aaltatan/fzfer"
+Documentation = "https://aaltatan.github.io/fzfer/"
+Repository = "https://github.com/aaltatan/fzfer"
+Issues = "https://github.com/aaltatan/fzfer/issues"
+Changelog = "https://github.com/aaltatan/fzfer/blob/main/CHANGELOG.md"
 
 [project.scripts]
 fzfer = "fzfer.cli:app"
@@ -26,4 +36,7 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "pytest>=9.2.0",
+]
+docs = [
+    "mkdocs-material>=9.8.2",
 ]

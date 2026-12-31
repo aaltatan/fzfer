@@ -1,0 +1,61 @@
+site_name: fzfer
+site_description: Find the folder of every name in a list, with fd and fzf.
+site_url: https://aaltatan.github.io/fzfer/
+repo_url: https://github.com/aaltatan/fzfer
+repo_name: aaltatan/fzfer
+copyright: MIT
+
+theme:
+  name: material
+  icon:
+    logo: material/folder-search
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: amber
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: amber
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.instant
+    - navigation.top
+    - navigation.footer
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - toc.follow
+
+nav:
+  - Home: index.md
+  - Installation: install.md
+  - Configuration: configuration.md
+  - Usage: usage.md
+  - Results: results.md
+  - Troubleshooting: troubleshooting.md
+  - Contributing: development.md
+  - Changelog: changelog.md
+
+markdown_extensions:
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+  - pymdownx.snippets: # pages include sections of README.md
+      check_paths: true
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/aaltatan/fzfer
+    - icon: fontawesome/brands/python
+      link: https://pypi.org/project/fzfer/

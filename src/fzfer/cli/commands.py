@@ -163,7 +163,7 @@ def print_summary(results: Sequence[MatchRow]) -> None:
     err_console.print(f"[green]{total} names:[/green] {summary}")
 
 
-@command(app, aliases=("s",))
+@command(app, aliases=("s",), no_args_is_help=True)
 def search(
     names: Annotated[list[str], Depends(get_names)],
     groups: Annotated[Groups, Depends(get_groups)],

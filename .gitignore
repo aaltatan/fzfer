@@ -11,3 +11,6 @@ wheels/
 
 # Real folder paths: never publish
 config.toml
+
+# MkDocs output
+site/
