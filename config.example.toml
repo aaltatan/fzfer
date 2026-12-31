@@ -2,6 +2,11 @@
 # [group], then "label" = "folder". Use any names you like.
 # Put the newest label first: it is ticked in the prompt, and --latest prefers it.
 
+# Optional: search options to use every time. An option on the command line wins.
+# [defaults]
+# label = ["2026"]
+# latest = true
+
 [clients]
 "2026" = "//server/share/clients/2026"
 "2025" = "//server/share/clients/2025"

@@ -1,28 +1,73 @@
-"""Read the folder groups from the TOML config."""
+"""Read the folder groups and the default search options from the TOML config."""
 
 import difflib
 from collections.abc import Sequence
 from graphlib import CycleError, TopologicalSorter
 from itertools import pairwise
 from pathlib import Path
+from typing import Any
 
 import tomllib
 
 from fzfer.models import Groups, Source
 from fzfer.text import normalize
 
+DEFAULTS_SECTION = "defaults"
 
-def load_groups(config_path: Path) -> Groups:
+# Named after the long flags. No output: it would overwrite the same file on every search.
+DEFAULT_KEYS = (
+    "group",
+    "label",
+    "latest",
+    "fuzzy",
+    "exact",
+    "extended",
+    "nth",
+    "scheme",
+    "algo",
+    "tiebreak",
+    "sort",
+    "tac",
+)
+
+
+def read_config(config_path: Path) -> dict[str, Any]:
     try:
         with config_path.open("rb") as file:
-            raw_data = tomllib.load(file)
+            return tomllib.load(file)
     except ValueError as exc:  # bad TOML or not UTF-8
         msg = f"Invalid TOML in {config_path}: {exc}"
         raise ValueError(msg) from exc
 
+
+def load_defaults(config_path: Path) -> dict[str, Any]:
+    defaults = read_config(config_path).get(DEFAULTS_SECTION, {})
+
+    if not isinstance(defaults, dict):
+        msg = f"Invalid config section '[{DEFAULTS_SECTION}]': expected a table of options."
+        raise TypeError(msg)
+
+    if unknown := [key for key in defaults if key not in DEFAULT_KEYS]:
+        msg = (
+            f"Unknown option(s) in [{DEFAULTS_SECTION}]: {', '.join(unknown)}. "
+            f"Use: {', '.join(DEFAULT_KEYS)}."
+        )
+        raise ValueError(msg)
+
+    for key in ("group", "label"):
+        if isinstance(defaults.get(key), str):
+            defaults[key] = [defaults[key]]
+
+    return defaults
+
+
+def load_groups(config_path: Path) -> Groups:
     groups: Groups = {}
 
-    for group, label_map in raw_data.items():
+    for group, label_map in read_config(config_path).items():
+        if group == DEFAULTS_SECTION:
+            continue
+
         if not isinstance(label_map, dict):
             msg = f"Invalid config section '[{group}]': expected a label-to-path table."
             raise TypeError(msg)

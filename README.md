@@ -28,7 +28,8 @@ install them. Both must be on `PATH`:
 
 | System | Command |
 |---|---|
-| Windows | `winget install sharkdp.fd junegunn.fzf` |
+| Windows (winget) | `winget install sharkdp.fd junegunn.fzf` |
+| Windows ([Scoop](https://scoop.sh/)) | `scoop install fd fzf` |
 | macOS | `brew install fd fzf` |
 | Debian, Ubuntu | `sudo apt install fd-find fzf` |
 | Fedora | `sudo dnf install fd-find fzf` |
@@ -123,6 +124,25 @@ Each `[group]` holds one or more labels, and each label points to a folder:
 - Labels that several groups share must be in the same order in each group.
 - Write paths with `/`, also on Windows. In TOML, `\` inside `"..."` is an escape character.
 
+## Default options
+
+To stop repeating the same options, set them once in a `[defaults]` section:
+
+```toml
+[defaults]
+group = ["clients"]
+label = ["2026", "2025"]
+latest = true
+fuzzy = true
+```
+
+- The keys are the long option names without `--`: `group`, `label`, `latest`, `fuzzy`,
+  `exact`, `extended`, `nth`, `scheme`, `algo`, `tiebreak`, `sort` and `tac`.
+- An option on the command line wins. To turn one off for a single search, use its `--no-`
+  form, such as `--no-latest`. `-g` and `-l` replace the default list; they don't add to it.
+- With a default `label`, `search` doesn't ask for the labels.
+- `defaults` can't be the name of a group, and `output` can't have a default.
+
 ## Check the folders
 
 ```sh
@@ -154,12 +174,13 @@ Short forms: `fzfer s` for `search`, and `fzfer c` for `check`.
 |---|---|
 | `-g`, `--group` | Group to search; repeat for several. Default: all groups. |
 | `-l`, `--label` | Label to search; repeat for several. Skips the prompt. |
-| `--latest` | One row per name: the first label in the config that has it, preferring sure matches. |
-| `--fuzzy` | Suggest a similar name (typos) for names not found, marked `UNCERTAIN`. |
+| `--latest`, `--no-latest` | One row per name: the first label in the config that has it, preferring sure matches. |
+| `--fuzzy`, `--no-fuzzy` | Suggest a similar name (typos) for names not found, marked `UNCERTAIN`. |
 | `-o`, `--output` | Also export to `.csv`, `.txt` or `.xlsx`. An existing file is overwritten. |
 | `-c`, `--config` | Use another config file. |
 
-In a script there is no prompt, so pass the labels with `-l`.
+In a script there is no prompt, so pass the labels with `-l`. Options you always use can go
+in the [config file](https://aaltatan.github.io/fzfer/configuration/#default-options).
 
 ## fzf options
 
@@ -225,6 +246,8 @@ Exported files do have a header.
 | `Invalid TOML` | Often a Windows path with `\`. Write it with `/`. |
 | `SKIPPED ..., not found` | The folder is missing or the share is offline. Run `fzfer check`. |
 | `No terminal to ask for the labels` | Pass the labels with `-l`. |
+| `Unknown option(s) in [defaults]` | Fix the key; the message lists the ones you can use. |
+| `Invalid value for '--latest'`, but you didn't pass it | Fix that key under `[defaults]` in the config. |
 | `List these labels in the same order in every group` | Reorder the labels in the config. |
 
 ## Exit codes

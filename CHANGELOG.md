@@ -14,6 +14,7 @@ First release.
   with a status that says how sure each match is.
 - `fzfer check` (`c`): report config folders that don't exist, and suggest similar names.
 - Groups and labels in a TOML config file, and `--latest` to keep one row per name.
+- Default search options in the `[defaults]` section of the config; flags win over them.
 - Matching that ignores Arabic spelling differences, and `--fuzzy` for typos.
 - fzf options: `--exact`, `--extended`, `--nth`, `--scheme`, `--algo`, `--tiebreak`,
   `--sort` and `--tac`.

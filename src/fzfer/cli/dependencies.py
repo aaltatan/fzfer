@@ -7,7 +7,7 @@ from typing import Annotated
 import typer
 from typer_di import Depends
 
-from fzfer.config import load_groups
+from fzfer.config import load_defaults, load_groups
 from fzfer.exporters import get_exporter
 from fzfer.models import Groups
 from fzfer.readers import load_names
@@ -25,6 +25,15 @@ class SearchOptions:
     output_path: Path | None
 
 
+def apply_defaults(ctx: typer.Context, config: Path) -> Path:
+    try:
+        ctx.default_map = load_defaults(config)
+    except (OSError, TypeError, ValueError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+
+    return config
+
+
 def get_groups(
     config: Annotated[
         Path,
@@ -34,6 +43,8 @@ def get_groups(
             exists=True,
             dir_okay=False,
             readable=True,
+            is_eager=True,  # read before the options it has defaults for
+            callback=apply_defaults,
             help="TOML file that maps each group and label to a folder.",
         ),
     ] = DEFAULT_CONFIG_PATH,
@@ -113,7 +124,7 @@ def get_fzf_options(
     ] = True,
     tac: Annotated[
         bool,
-        typer.Option("--tac", help="Reverse the input.", rich_help_panel=FZF_PANEL),
+        typer.Option("--tac/--no-tac", help="Reverse the input.", rich_help_panel=FZF_PANEL),
     ] = False,
 ) -> tuple[str, ...]:
     flags = {
@@ -143,12 +154,13 @@ def get_options(
     latest: Annotated[
         bool,
         typer.Option(
-            "--latest", help="Keep one folder per name: the first label in the config that has it."
+            "--latest/--no-latest",
+            help="Keep one folder per name: the first label in the config that has it.",
         ),
     ] = False,
     fuzzy: Annotated[
         bool,
-        typer.Option("--fuzzy", help="Suggest a similar name for names not found."),
+        typer.Option("--fuzzy/--no-fuzzy", help="Suggest a similar name for names not found."),
     ] = False,
     output: Annotated[
         Path | None,
