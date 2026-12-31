@@ -4,16 +4,11 @@ import sys
 from pathlib import Path
 
 import pytest
-from fzfer.cli import (
-    Folder,
-    FolderIndex,
-    MatchRow,
-    Source,
-    app,
-    load_names,
-    match_tier,
-    normalize,
-)
+from fzfer.cli import app
+from fzfer.models import Folder, MatchRow, Source
+from fzfer.readers import load_names
+from fzfer.search import FolderIndex, match_tier
+from fzfer.text import normalize
 from openpyxl import Workbook, load_workbook
 from typer.testing import CliRunner
 
