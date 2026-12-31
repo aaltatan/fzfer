@@ -395,3 +395,14 @@ def test_no_terminal_asks_for_the_label_option(config: Path) -> None:
 
     assert result.returncode == 1
     assert "pass them with --label" in result.stderr
+
+
+def test_command_aliases(config: Path) -> None:
+    names = config.with_name("names.txt")
+    names.write_text("علي حسن", encoding="utf-8")
+    args = [str(names), "-c", str(config), "-g", "clients", "-l", "2026-2027"]
+    short, full = (runner.invoke(app, [name, *args]) for name in ("s", "search"))
+
+    assert short.exit_code == 0, short.output
+    assert short.stdout == full.stdout
+    assert "MISSING" in runner.invoke(app, ["c", "-c", str(config)]).stderr

@@ -48,6 +48,7 @@ dependencies = [
     { name = "rich" },
     { name = "typer" },
     { name = "typer-di" },
+    { name = "typer-swissknife" },
 ]
 
 [package.dev-dependencies]
@@ -62,6 +63,7 @@ requires-dist = [
     { name = "rich", specifier = ">=15.0.0" },
     { name = "typer", specifier = ">=0.35.0" },
     { name = "typer-di", specifier = ">=0.1.5" },
+    { name = "typer-swissknife", specifier = ">=0.4.0" },
 ]
 
 [package.metadata.requires-dev]
@@ -264,6 +266,15 @@ wheels = [
 ]
 
 [[package]]
+name = "pyfiglet"
+version = "1.0.4"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/c8/e3/0a86276ad2c383ce08d76110a8eec2fe22e7051c4b8ba3fa163a0b08c428/pyfiglet-1.0.4.tar.gz", hash = "sha256:db9c9940ed1bf3048deff534ed52ff2dafbbc2cd7610b17bb5eca1df6d4278ef", size = 1560615, upload-time = "2025-08-15T18:32:47.302Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9f/5c/fe9f95abd5eaedfa69f31e450f7e2768bef121dbdf25bcddee2cd3087a16/pyfiglet-1.0.4-py3-none-any.whl", hash = "sha256:65b57b7a8e1dff8a67dc8e940a117238661d5e14c3e49121032bd404d9b2b39f", size = 1806118, upload-time = "2025-08-15T18:32:45.556Z" },
+]
+
+[[package]]
 name = "pygments"
 version = "2.21.1"
 source = { registry = "https://pypi.org/simple" }
@@ -358,6 +369,20 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/a7/a7/e6aecc4b4eb59598829a3b5076a93aff291b4fdaa2ded25efc4e1f4d219c/typer_slim-0.24.0.tar.gz", hash = "sha256:f0ed36127183f52ae6ced2ecb2521789995992c521a46083bfcdbb652d22ad34", size = 4776, upload-time = "2026-02-16T22:08:51.2Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/a7/24/5480c20380dfd18cf33d14784096dca45a24eae6102e91d49a718d3b6855/typer_slim-0.24.0-py3-none-any.whl", hash = "sha256:d5d7ee1ee2834d5020c7c616ed5e0d0f29b9a4b1dd283bdebae198ec09778d0e", size = 3394, upload-time = "2026-02-16T22:08:49.92Z" },
+]
+
+[[package]]
+name = "typer-swissknife"
+version = "0.4.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pydantic" },
+    { name = "pyfiglet" },
+    { name = "typer" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/9d/48/adf0c0e98292ca9ab105c2815234776232f4a0d3483b5dd6606461ccc15a/typer_swissknife-0.4.0.tar.gz", hash = "sha256:0d3f7acb18b994a10216aa008f32f4eba892501679214a3712b9532a6d8e1cce", size = 14777, upload-time = "2026-12-23T11:08:34.015Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9f/2e/2f963a0b0e1934b9ecd5df4e43ca3df8e788d1ec8e7f850dd82b57709201/typer_swissknife-0.4.0-py3-none-any.whl", hash = "sha256:a146d828c559fa97282194c4f70c4671205a038fdb23431e9f1d8282bca68fa5", size = 20313, upload-time = "2026-12-23T11:08:32.405Z" },
 ]
 
 [[package]]

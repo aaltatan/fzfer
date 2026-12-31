@@ -40,6 +40,8 @@ fzfer search names.txt -g clients -g projects -l 2026 -l 2025 --latest
 fzfer check                                      # reports config folders that don't exist
 ```
 
+Short forms: `fzfer s` for `search`, and `fzfer c` for `check`.
+
 | Option | Meaning |
 |---|---|
 | `-g`, `--group` | Group to search; repeat for several. Default: all groups. |

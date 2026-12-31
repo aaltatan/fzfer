@@ -22,6 +22,7 @@ from rich.progress import (
     TimeElapsedColumn,
 )
 from typer_di import Depends, TyperDI
+from typer_swissknife import command
 
 from fzfer.cli.dependencies import SearchOptions, get_groups, get_names, get_options
 from fzfer.config import get_sources, order_labels, suggest_path
@@ -33,7 +34,10 @@ from fzfer.text import normalize
 MAX_WORKERS = 8
 
 err_console = Console(stderr=True)
-app = TyperDI(help="Find the folder of every name listed in a names file.")
+app = TyperDI(
+    help="Find the folder of every name listed in a names file.",
+    no_args_is_help=True,
+)
 
 
 def fail(exc: Exception) -> typer.Exit:
@@ -159,7 +163,7 @@ def print_summary(results: Sequence[MatchRow]) -> None:
     err_console.print(f"[green]{total} names:[/green] {summary}")
 
 
-@app.command()
+@command(app, aliases=("s",))
 def search(
     names: Annotated[list[str], Depends(get_names)],
     groups: Annotated[Groups, Depends(get_groups)],
@@ -200,7 +204,7 @@ def search(
         )
 
 
-@app.command()
+@command(app, aliases=("c",))
 def check(groups: Annotated[Groups, Depends(get_groups)]) -> None:
     """Check that every folder in the config exists."""
     missing = 0
