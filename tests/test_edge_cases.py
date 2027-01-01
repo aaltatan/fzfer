@@ -38,7 +38,7 @@ def run(tmp_path: Path) -> Run:
     def search(names: list[str], *args: str) -> Result:
         names_file.write_text("\n".join(names), encoding="utf-8")
 
-        return runner.invoke(app, ["search", str(names_file), "-c", str(config), *args])
+        return runner.invoke(app, ["search", "-s", str(names_file), "-c", str(config), *args])
 
     return search
 

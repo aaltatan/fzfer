@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Changed
+
+- **Breaking:** `fzfer search` takes the names file with `-s`/`--source`:
+  `fzfer search names.xlsx` is now `fzfer search -s names.xlsx`.
+- With a config, `fzfer search` asks for the groups before the labels. `-g` skips the first
+  prompt, and `-l` skips both.
+
+### Added
+
+- Search folders without a config file: `fzfer search -s names.xlsx D:/clients D:/projects`.
+- After the prompts, the same search is printed as one command, to repeat it without them.
+
+### Fixed
+
+- Cancelling a prompt with Ctrl+C no longer prints an empty error.
+
 ## [0.1.0] - 2026-12-31
 
 First release.

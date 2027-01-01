@@ -1,5 +1,6 @@
 """Turn command-line arguments into the values the commands use."""
 
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated
@@ -25,7 +26,13 @@ class SearchOptions:
     output_path: Path | None
 
 
-def apply_defaults(ctx: typer.Context, config: Path) -> Path:
+def apply_defaults(ctx: typer.Context, config: Path | None) -> Path | None:
+    if config is None and DEFAULT_CONFIG_PATH.is_file():
+        config = DEFAULT_CONFIG_PATH
+
+    if config is None:
+        return None
+
     try:
         ctx.default_map = load_defaults(config)
     except (OSError, TypeError, ValueError) as exc:
@@ -34,9 +41,9 @@ def apply_defaults(ctx: typer.Context, config: Path) -> Path:
     return config
 
 
-def get_groups(
+def get_config(
     config: Annotated[
-        Path,
+        Path | None,
         typer.Option(
             "-c",
             "--config",
@@ -45,20 +52,96 @@ def get_groups(
             readable=True,
             is_eager=True,  # read before the options it has defaults for
             callback=apply_defaults,
+            show_default=str(DEFAULT_CONFIG_PATH),
             help="TOML file that maps each group and label to a folder.",
         ),
-    ] = DEFAULT_CONFIG_PATH,
-) -> Groups:
+    ] = None,
+) -> Path | None:
+    return config
+
+
+def get_groups(config: Annotated[Path | None, Depends(get_config)]) -> Groups:
+    if config is None:
+        msg = f"No config file. Create {DEFAULT_CONFIG_PATH}, or pass one with -c."
+        raise typer.BadParameter(msg)
+
     try:
         return load_groups(config)
     except (OSError, TypeError, ValueError) as exc:
         raise typer.BadParameter(str(exc)) from exc
 
 
-def get_names(
-    names_file: Annotated[
-        Path,
+def reject_files(paths: list[Path] | None) -> list[Path] | None:
+    for path in paths or ():
+        if path.is_file():
+            msg = (
+                f"'{path}' is a file, not a folder. "
+                f"Pass the names file with -s: fzfer search -s {path}"
+            )
+            raise typer.BadParameter(msg)
+
+    return paths
+
+
+def get_paths(
+    ctx: typer.Context,
+    paths: Annotated[
+        list[Path] | None,
         typer.Argument(
+            metavar="PATH",
+            exists=True,
+            callback=reject_files,
+            help="Folders to search. Without any, pick groups and labels from the config.",
+        ),
+    ] = None,
+) -> list[str]:
+    """Return the folders in full and without repeats, or nothing to use the config."""
+    if not paths:
+        return []
+
+    # Options set under [defaults] don't conflict; only the typed ones do.
+    flags = {"config": "-c", "group": "-g", "label": "-l"}
+    typed = [
+        flag
+        for name, flag in flags.items()
+        if (source := ctx.get_parameter_source(name)) and source.name == "COMMANDLINE"
+    ]
+
+    if typed:
+        msg = (
+            "Folders can't be combined with the groups of a config. "
+            f"Remove the folders or {', '.join(typed)}."
+        )
+        raise typer.BadParameter(msg)
+
+    full = [Path(os.path.abspath(path)) for path in paths]  # also resolves ".."
+
+    return [path.as_posix() for path in dict.fromkeys(full)]
+
+
+def get_search_groups(
+    paths: Annotated[list[str], Depends(get_paths)],
+    config: Annotated[Path | None, Depends(get_config)],
+) -> Groups:
+    if paths:
+        return {"": {path: path for path in paths}}
+
+    if config is None:
+        msg = (
+            "Nothing to search. Pass a folder: fzfer search -s names.txt FOLDER, "
+            f"or create the config file {DEFAULT_CONFIG_PATH}"
+        )
+        raise typer.BadParameter(msg)
+
+    return get_groups(config)
+
+
+def get_names(
+    source: Annotated[
+        Path,
+        typer.Option(
+            "-s",
+            "--source",
             exists=True,
             dir_okay=False,
             readable=True,
@@ -67,7 +150,7 @@ def get_names(
     ],
 ) -> list[str]:
     try:
-        return load_names(names_file)
+        return load_names(source)
     except (OSError, ValueError) as exc:
         raise typer.BadParameter(str(exc)) from exc
 
@@ -142,20 +225,21 @@ def get_fzf_options(
 
 
 def get_options(
+    paths: Annotated[list[str], Depends(get_paths)],
     fzf: Annotated[tuple[str, ...], Depends(get_fzf_options)],
     group: Annotated[
         list[str] | None,
-        typer.Option("-g", "--group", help="Group to search; repeatable. Default: all groups."),
+        typer.Option("-g", "--group", help="Group to search; repeatable. Skips its prompt."),
     ] = None,
     label: Annotated[
         list[str] | None,
-        typer.Option("-l", "--label", help="Label to search; repeatable. Skips the prompt."),
+        typer.Option("-l", "--label", help="Label to search; repeatable. Skips both prompts."),
     ] = None,
     latest: Annotated[
         bool,
         typer.Option(
             "--latest/--no-latest",
-            help="Keep one folder per name: the first label in the config that has it.",
+            help="Keep one folder per name: the first label or folder that has it.",
         ),
     ] = False,
     fuzzy: Annotated[
@@ -178,8 +262,8 @@ def get_options(
             raise typer.BadParameter(msg)
 
     return SearchOptions(
-        groups=tuple(group or ()),
-        labels=tuple(label or ()),
+        groups=() if paths else tuple(group or ()),
+        labels=tuple(paths or label or ()),
         latest=latest,
         fuzzy=fuzzy,
         fzf=fzf,

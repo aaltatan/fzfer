@@ -65,6 +65,14 @@ For tab completion, run `fzfer --install-completion` and restart the shell.
 <!-- --8<-- [start:quickstart] -->
 ## Quick start
 
+Put the names in a file, one per line, and pass the folders to search:
+
+```sh
+fzfer search -s names.txt D:/work/clients D:/work/projects
+```
+
+To search the same folders often, save them in a config file:
+
 1. Create the [config file](https://aaltatan.github.io/fzfer/configuration/) with the
    folders to search:
 
@@ -80,13 +88,14 @@ For tab completion, run `fzfer --install-completion` and restart the shell.
     fzfer check
     ```
 
-3. Put the names in a file, one per line, and search:
+3. Search, and pick the groups and labels when asked, or pass them:
 
     ```sh
-    fzfer search names.txt --label 2026 --label 2025 --latest -o results.xlsx
+    fzfer search -s names.txt
+    fzfer search -s names.txt --label 2026 --label 2025 --latest -o results.xlsx
     ```
 
-The results, one row per name:
+The results of the last command, one row per name:
 
 | name | status | group | label | path |
 |---|---|---|---|---|
@@ -120,7 +129,7 @@ Each `[group]` holds one or more labels, and each label points to a folder:
 ```
 
 - Groups and labels can have any names: years, branches or anything else.
-- Put the newest label first. The prompt ticks the first one, and `--latest` prefers it.
+- Put the newest label first. The labels prompt ticks the first one, and `--latest` prefers it.
 - Labels that several groups share must be in the same order in each group.
 - Write paths with `/`, also on Windows. In TOML, `\` inside `"..."` is an escape character.
 
@@ -140,7 +149,9 @@ fuzzy = true
   `exact`, `extended`, `nth`, `scheme`, `algo`, `tiebreak`, `sort` and `tac`.
 - An option on the command line wins. To turn one off for a single search, use its `--no-`
   form, such as `--no-latest`. `-g` and `-l` replace the default list; they don't add to it.
-- With a default `label`, `search` doesn't ask for the labels.
+- With a default `group`, `search` doesn't ask for the groups. With a default `label`, it asks
+  for nothing.
+- When you pass folders to `search`, the default `group` and `label` are ignored.
 - `defaults` can't be the name of a group, and `output` can't have a default.
 
 ## Check the folders
@@ -163,23 +174,34 @@ UTF-16 or Arabic Windows (1256).
 ## Search
 
 ```sh
-fzfer search names.xlsx                          # all groups; asks for the labels
-fzfer search names.xlsx -g clients -l 2026 -o results.xlsx
-fzfer search names.txt -g clients -g projects -l 2026 -l 2025 --latest
+fzfer search -s names.xlsx D:/clients D:/projects    # search these folders
+fzfer search -s names.xlsx                           # pick groups, then labels
+fzfer search -s names.xlsx -g clients -l 2026 -o results.xlsx
+fzfer search -s names.txt -g clients -g projects -l 2026 -l 2025 --latest
 ```
+
+There are two ways to say where to search:
+
+- **Folders:** needs no config file and asks nothing. In the results, `group` is empty and
+  `label` is the full path of the folder you passed.
+- **The config file:** asks for the groups, then for the labels those groups have. Afterwards
+  it prints the same search as one command, to repeat it without the prompts.
 
 Short forms: `fzfer s` for `search`, and `fzfer c` for `check`.
 
 | Option | Meaning |
 |---|---|
-| `-g`, `--group` | Group to search; repeat for several. Default: all groups. |
-| `-l`, `--label` | Label to search; repeat for several. Skips the prompt. |
-| `--latest`, `--no-latest` | One row per name: the first label in the config that has it, preferring sure matches. |
+| `-s`, `--source` | The names file. Required. |
+| `-g`, `--group` | Group to search; repeat for several. Skips the groups prompt. |
+| `-l`, `--label` | Label to search; repeat for several. Skips both prompts: without `-g`, all groups are searched. |
+| `--latest`, `--no-latest` | One row per name: the first label in the config, or the first folder you passed, that has it, preferring sure matches. |
 | `--fuzzy`, `--no-fuzzy` | Suggest a similar name (typos) for names not found, marked `UNCERTAIN`. |
 | `-o`, `--output` | Also export to `.csv`, `.txt` or `.xlsx`. An existing file is overwritten. |
 | `-c`, `--config` | Use another config file. |
 
-In a script there is no prompt, so pass the labels with `-l`. Options you always use can go
+Folders can't be combined with `-g`, `-l` or `-c`.
+
+In a script there is no prompt, so pass folders, or the labels with `-l`. Options you always use can go
 in the [config file](https://aaltatan.github.io/fzfer/configuration/#default-options).
 
 ## fzf options
@@ -242,10 +264,13 @@ Exported files do have a header.
 | Message | What to do |
 |---|---|
 | `Required executable 'fd' was not found on PATH` | Install [fd](https://github.com/sharkdp/fd), or [fzf](https://github.com/junegunn/fzf) if it names `fzf`, and open a new terminal. On Debian and Ubuntu, link `fdfind` to `fd`. |
-| `config.toml' does not exist` | Create the config file, or pass one with `-c`. |
+| `Nothing to search` | Pass a folder, or create the config file. |
+| `No config file` | Create the config file, or pass one with `-c`. |
+| `... is a file, not a folder` | Pass the names file with `-s`. Version 0.1.0 took it without `-s`. |
+| `Folders can't be combined with the groups of a config` | Remove the folders, or the options the message names. |
 | `Invalid TOML` | Often a Windows path with `\`. Write it with `/`. |
 | `SKIPPED ..., not found` | The folder is missing or the share is offline. Run `fzfer check`. |
-| `No terminal to ask for the labels` | Pass the labels with `-l`. |
+| `No terminal to ask for the labels` | Pass the labels with `-l`, or pass folders. |
 | `Unknown option(s) in [defaults]` | Fix the key; the message lists the ones you can use. |
 | `Invalid value for '--latest'`, but you didn't pass it | Fix that key under `[defaults]` in the config. |
 | `List these labels in the same order in every group` | Reorder the labels in the config. |
@@ -256,7 +281,7 @@ Exported files do have a header.
 |---|---|
 | `0` | Done, even if some names were not found. |
 | `1` | `search` failed, or `check` found a missing folder. |
-| `2` | A wrong option, names file or config file. |
+| `2` | A wrong option, folder, names file or config file. |
 <!-- --8<-- [end:troubleshooting] -->
 
 <!-- --8<-- [start:development] -->

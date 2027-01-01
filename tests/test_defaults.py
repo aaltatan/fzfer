@@ -32,7 +32,7 @@ def search(config: Path, *args: str) -> Result:
     names_file = config.with_name("names.txt")
 
     # The config comes last: it must be read before the options in front of it.
-    return runner.invoke(app, ["search", str(names_file), *args, "-c", str(config)])
+    return runner.invoke(app, ["search", "-s", str(names_file), *args, "-c", str(config)])
 
 
 def found(result: Result) -> list[tuple[str, ...]]:

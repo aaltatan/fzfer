@@ -50,7 +50,7 @@ def config(tmp_path: Path) -> Path:
 def search(config: Path, names: list[str], *args: str) -> list[list[str]]:
     names_file = config.with_name("names.txt")
     names_file.write_text("\n".join(names), encoding="utf-8")
-    result = runner.invoke(app, ["search", str(names_file), "-c", str(config), *args])
+    result = runner.invoke(app, ["search", "-s", str(names_file), "-c", str(config), *args])
 
     assert result.exit_code == 0, result.output
 
@@ -194,6 +194,7 @@ def test_bad_fzf_option_is_reported(config: Path, option: str) -> None:
     names.write_text("علي حسن", encoding="utf-8")
     args = [
         "search",
+        "-s",
         str(names),
         "-c",
         str(config),
@@ -262,6 +263,7 @@ def test_missing_folder_is_reported(config: Path) -> None:
     names.write_text("علي حسن", encoding="utf-8")
     args = [
         "search",
+        "-s",
         str(names),
         "-c",
         str(config),
@@ -348,7 +350,7 @@ def test_several_groups_and_a_repeated_one(config: Path) -> None:
 def test_unknown_group_lists_the_known_ones(config: Path) -> None:
     names = config.with_name("names.txt")
     names.write_text("علي حسن", encoding="utf-8")
-    args = ["search", str(names), "-c", str(config), "-g", "nope", "-l", "2026-2027"]
+    args = ["search", "-s", str(names), "-c", str(config), "-g", "nope", "-l", "2026-2027"]
     result = runner.invoke(app, args)
 
     assert result.exit_code == 1
@@ -405,7 +407,7 @@ def test_no_terminal_asks_for_the_label_option(config: Path) -> None:
     names.write_text("علي حسن", encoding="utf-8")
     code = "from fzfer.cli import app; app()"
     result = subprocess.run(
-        [sys.executable, "-c", code, "search", str(names), "-c", str(config)],
+        [sys.executable, "-c", code, "search", "-s", str(names), "-c", str(config)],
         stdin=subprocess.DEVNULL,
         capture_output=True,
         text=True,
@@ -422,7 +424,7 @@ def test_no_terminal_asks_for_the_label_option(config: Path) -> None:
 def test_command_aliases(config: Path) -> None:
     names = config.with_name("names.txt")
     names.write_text("علي حسن", encoding="utf-8")
-    args = [str(names), "-c", str(config), "-g", "clients", "-l", "2026-2027"]
+    args = ["-s", str(names), "-c", str(config), "-g", "clients", "-l", "2026-2027"]
     short, full = (runner.invoke(app, [name, *args]) for name in ("s", "search"))
 
     assert short.exit_code == 0, short.output

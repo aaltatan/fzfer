@@ -44,7 +44,7 @@ def args(tmp_path: Path) -> list[str]:
     config = tmp_path / "config.toml"
     config.write_text(f'[work]\n"2026" = "{root.as_posix()}"\n', encoding="utf-8")
 
-    return [str(names), "-c", str(config)]
+    return ["-s", str(names), "-c", str(config)]
 
 
 @pytest.mark.parametrize("command", ["search", "s"])
@@ -123,7 +123,7 @@ def test_no_tools_in_a_real_process_shows_no_traceback(bin_dir: Path, args: list
 @pytest.mark.usefixtures("bin_dir")
 @pytest.mark.parametrize("command", ["check", "c"])
 def test_check_works_without_tools(args: list[str], command: str) -> None:
-    result = runner.invoke(app, [command, *args[1:]])
+    result = runner.invoke(app, [command, *args[2:]])
 
     assert result.exit_code == 0
     assert "OK" in result.stderr

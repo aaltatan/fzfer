@@ -1,6 +1,9 @@
 """Find the folder of every name listed in a names file."""
 
 import io
+import os
+import re
+import shlex
 import sys
 from collections import defaultdict
 from collections.abc import Iterator, Sequence
@@ -24,7 +27,13 @@ from rich.progress import (
 from typer_di import Depends, TyperDI
 from typer_swissknife import command
 
-from fzfer.cli.dependencies import SearchOptions, get_groups, get_names, get_options
+from fzfer.cli.dependencies import (
+    SearchOptions,
+    get_groups,
+    get_names,
+    get_options,
+    get_search_groups,
+)
 from fzfer.config import get_sources, order_labels, suggest_path
 from fzfer.exporters import get_exporter
 from fzfer.models import Folder, Groups, MatchRow, Source, Status
@@ -50,6 +59,35 @@ def warn(message: str) -> None:
     err_console.print(f"[yellow]Warning:[/yellow] {escape(message)}", soft_wrap=True)
 
 
+def ask(question: str, choices: Sequence[str], *, all_checked: bool) -> list[str]:
+    # The prompt is drawn on stderr; on Windows even the null device is a tty stdin.
+    if not (sys.stdin.isatty() and sys.stderr.isatty()):
+        msg = "No terminal to ask for the labels; pass them with --label."
+        raise ValueError(msg)
+
+    selected: list[str] | None = questionary.checkbox(
+        question,
+        choices=[
+            questionary.Choice(title=choice, value=choice, checked=(all_checked or index == 0))
+            for index, choice in enumerate(choices)
+        ],
+        validate=lambda items: True if items else "Please select at least one.",
+        output=create_output(stdout=sys.stderr),  # keep stdout clean for results
+    ).ask()
+
+    if selected is None:
+        raise typer.Exit(code=0)
+
+    return selected
+
+
+def choose_groups(available: Sequence[str], options: SearchOptions) -> list[str]:
+    if options.groups or options.labels or len(available) == 1:
+        return list(options.groups)
+
+    return ask("Select the group(s) to search:", available, all_checked=True)
+
+
 def choose_labels(available: Sequence[str], requested: Sequence[str]) -> list[str]:
     if requested:
         if unknown := [label for label in requested if label not in available]:
@@ -58,25 +96,25 @@ def choose_labels(available: Sequence[str], requested: Sequence[str]) -> list[st
 
         return list(requested)
 
-    # The prompt is drawn on stderr; on Windows even the null device is a tty stdin.
-    if not (sys.stdin.isatty() and sys.stderr.isatty()):
-        msg = "No terminal to ask for the labels; pass them with --label."
-        raise ValueError(msg)
+    return ask("Select the label(s) to include:", available, all_checked=False)
 
-    selected: list[str] | None = questionary.checkbox(
-        "Select the label(s) to include:",
-        choices=[
-            questionary.Choice(title=label, value=label, checked=(index == 0))
-            for index, label in enumerate(available)
-        ],
-        validate=lambda items: True if items else "Please select at least one label.",
-        output=create_output(stdout=sys.stderr),  # keep stdout clean for results
-    ).ask()
 
-    if selected is None:
-        raise typer.Exit(code=0)
+def quote(arg: str) -> str:
+    if os.name != "nt":
+        return shlex.quote(arg)
 
-    return selected
+    # shortcut: " and $ inside a name are not escaped, until someone has such a name.
+    return arg if re.fullmatch(r"[\w./:\\=+-]+", arg) else f'"{arg}"'
+
+
+def repeat_command(args: Sequence[str], groups: Sequence[str], labels: Sequence[str]) -> str:
+    """Add the answers of the prompts to the typed arguments."""
+    answers = [
+        *(part for group in groups for part in ("-g", group)),
+        *(part for label in labels for part in ("-l", label)),
+    ]
+
+    return " ".join(["fzfer", *(quote(arg) for arg in (*args, *answers))])
 
 
 def keep_reachable(sources: Sequence[Source]) -> list[Source]:
@@ -166,16 +204,20 @@ def print_summary(results: Sequence[MatchRow]) -> None:
 @command(app, aliases=("s",), no_args_is_help=True)
 def search(
     names: Annotated[list[str], Depends(get_names)],
-    groups: Annotated[Groups, Depends(get_groups)],
+    groups: Annotated[Groups, Depends(get_search_groups)],
     options: Annotated[SearchOptions, Depends(get_options)],
 ) -> None:
-    """Find the folder of every name in a names file."""
+    """Find the folder of every name in a names file.
+
+    Search the folders you pass, or pick groups and labels from the config.
+    """
     try:
         # Fail before the slow network scan if a tool or an fzf option is bad.
         resolve_executable("fd")
         FolderIndex([], fzf_options=options.fzf).find("test")
 
-        sources = get_sources(groups, options.groups)
+        wanted = choose_groups(list(groups), options)
+        sources = get_sources(groups, wanted)
         present = {source.label for source in sources}
         available = [label for label in order_labels(groups) if label in present]
         labels = choose_labels(available, options.labels)
@@ -186,12 +228,20 @@ def search(
 
         index = FolderIndex(folders, fuzzy=options.fuzzy, fzf_options=options.fzf)
         results = list(match_names(names, index, available, latest=options.latest))
+    except typer.Exit:  # a cancelled prompt; it is also a RuntimeError
+        raise
     except (OSError, RuntimeError, ValueError) as exc:
         raise fail(exc) from exc
 
     print_results(results)
     warn_shared_folders(results)
     print_summary(results)
+
+    if not options.labels:
+        # Groups given with -g are in the typed arguments; all groups is the default with -l.
+        answered = [] if options.groups or len(wanted) == len(groups) else wanted
+        command_line = repeat_command(sys.argv[1:], answered, labels)
+        err_console.print(f"Next time: {escape(command_line)}", soft_wrap=True, highlight=False)
 
     if options.output_path is not None:
         try:

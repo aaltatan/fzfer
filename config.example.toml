@@ -1,6 +1,6 @@
 # Copy to fzfer's config folder as config.toml (see the README) and put in your own paths.
 # [group], then "label" = "folder". Use any names you like.
-# Put the newest label first: it is ticked in the prompt, and --latest prefers it.
+# Put the newest label first: it is ticked in the labels prompt, and --latest prefers it.
 
 # Optional: search options to use every time. An option on the command line wins.
 # [defaults]
